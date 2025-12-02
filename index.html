@@ -1,0 +1,1804 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <title>Healthify - Doctor Appointment & Prescription System</title>
+    <style>
+        /* ---------- Basic Reset ---------- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html,
+        body,
+        #app {
+            height: 100%
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #2d3748;
+            background: #f7fbff;
+            line-height: 1.5;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.dark-mode {
+            background: #1a202c;
+            color: #e2e8f0;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        /* ---------- Layout ---------- */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 28px;
+            background: linear-gradient(90deg, #19c8c8 0%, #1b8ef2 100%);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(27, 142, 242, 0.12);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-weight: 600
+        }
+
+        .logo svg {
+            width: 40px;
+            height: 40px
+        }
+
+        nav {
+            display: flex;
+            gap: 14px;
+            align-items: center
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: #fff;
+            color: #1b8ef2;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 6px 12px rgba(27, 142, 242, 0.12);
+            transition: transform .18s
+        }
+
+        .btn.secondary {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.18)
+        }
+
+        .btn:active {
+            transform: translateY(2px)
+        }
+
+        main {
+            padding: 28px;
+            max-width: 1200px;
+            margin: 22px auto
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 24px;
+            align-items: center;
+            margin-bottom: 22px
+        }
+
+        .hero-card {
+            background: #fff;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(16, 24, 40, 0.06);
+            transform-origin: center;
+            animation: float 6s ease-in-out infinite, color-shift 10s ease-in-out infinite
+        }
+
+        body.dark-mode .hero-card {
+            background: #2d3748;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-6px)
+            }
+
+            100% {
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes color-shift {
+            0% {
+                box-shadow: 0 10px 30px rgba(25, 200, 200, 0.2)
+            }
+
+            50% {
+                box-shadow: 0 10px 30px rgba(27, 142, 242, 0.2)
+            }
+
+            100% {
+                box-shadow: 0 10px 30px rgba(25, 200, 200, 0.2)
+            }
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            color: #0f1724;
+            margin-bottom: 8px
+        }
+
+        body.dark-mode .hero h1 {
+            color: #fff;
+        }
+
+        .searchbar {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px
+        }
+
+        .searchbar input {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #e6eef8
+        }
+
+        body.dark-mode .searchbar input {
+            background: #4a5568;
+            border-color: #4a5568;
+            color: #fff;
+        }
+
+        .searchbar .smallbtn {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(90deg, #1b8ef2, #19c8c8);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        /* ---------- Cards ---------- */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-top: 18px
+        }
+
+        .card {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(16, 24, 40, 0.04);
+            transition: transform 0.3s
+        }
+
+        .card:hover {
+            transform: scale(1.02)
+        }
+
+        body.dark-mode .card {
+            background: #2d3748;
+        }
+
+        .doc-card {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #e6f7ff, #ffffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #1b8ef2
+        }
+
+        body.dark-mode .avatar {
+            background: linear-gradient(180deg, #2d3748, #4a5568);
+            color: #63b3ed;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 13px
+        }
+
+        body.dark-mode .muted {
+            color: #a0aec0;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid #e6eef8;
+            background: #f7fdff;
+            font-weight: 700;
+            color: #0f1724;
+            font-size: 13px
+        }
+
+        body.dark-mode .pill {
+            border-color: #4a5568;
+            background: #2d3748;
+            color: #fff;
+        }
+
+        /* ---------- Dashboard Layout ---------- */
+        .app-shell {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 18px
+        }
+
+        .sidebar {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 6px 20px rgba(16, 24, 40, 0.04);
+            height: calc(100vh - 200px);
+            position: sticky;
+            top: 24px;
+            transition: transform 0.3s
+        }
+
+        .sidebar.mobile-hidden {
+            transform: translateX(-100%);
+        }
+
+        body.dark-mode .sidebar {
+            background: #2d3748;
+        }
+
+        .menu-item {
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            color: #334155;
+            transition: background 0.3s
+        }
+
+        .menu-item:hover {
+            background: #eef7ff
+        }
+
+        body.dark-mode .menu-item {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .menu-item:hover {
+            background: #4a5568
+        }
+
+        .menu-item.active {
+            background: linear-gradient(90deg, #eef7ff, #f0fcfb);
+            font-weight: 700
+        }
+
+        body.dark-mode .menu-item.active {
+            background: linear-gradient(90deg, #4a5568, #2d3748);
+        }
+
+        .content {
+            min-height: 500px;
+            padding: 18px;
+            background: linear-gradient(180deg, #f9fbff, #fff);
+            border-radius: 12px
+        }
+
+        body.dark-mode .content {
+            background: linear-gradient(180deg, #2d3748, #4a5568);
+        }
+
+        /* ---------- Appointment List ---------- */
+        .appt {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px dashed #e6eef8;
+            margin-bottom: 10px
+        }
+
+        body.dark-mode .appt {
+            border-color: #4a5568;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #475569
+        }
+
+        body.dark-mode .small {
+            color: #a0aec0;
+        }
+
+        /* ---------- Form ---------- */
+        form.row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f1724;
+            margin-bottom: 6px;
+            display: block
+        }
+
+        body.dark-mode label {
+            color: #fff;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e6eef8;
+            width: 100%;
+            background: #fff;
+            color: #2d3748
+        }
+
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #4a5568;
+            border-color: #4a5568;
+            color: #fff;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical
+        }
+
+        /* ---------- Prescription UI ---------- */
+        .med-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap
+        }
+
+        .chip {
+            padding: 6px 8px;
+            border-radius: 999px;
+            border: 1px solid #e6eef8
+        }
+
+        body.dark-mode .chip {
+            border-color: #4a5568;
+        }
+
+        /* ---------- Chat UI ---------- */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+            border: 1px solid #e6eef8;
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        body.dark-mode .chat-container {
+            border-color: #4a5568;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #f9fbff
+        }
+
+        body.dark-mode .chat-messages {
+            background: #2d3748;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 80%
+        }
+
+        .message.sent {
+            background: #1b8ef2;
+            color: #fff;
+            align-self: flex-end
+        }
+
+        .message.received {
+            background: #e6eef8;
+            align-self: flex-start
+        }
+
+        body.dark-mode .message.sent {
+            background: #63b3ed;
+        }
+
+        body.dark-mode .message.received {
+            background: #4a5568;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            background: #fff
+        }
+
+        body.dark-mode .chat-input {
+            background: #2d3748;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: none;
+            padding: 10px
+        }
+
+        .chat-input button {
+            border: none;
+            background: transparent;
+            cursor: pointer
+        }
+
+        /* ---------- Utilities ---------- */
+        .flex {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .right {
+            text-align: right
+        }
+
+        .muted-sm {
+            font-size: 12px;
+            color: #64748b
+        }
+
+        body.dark-mode .muted-sm {
+            color: #a0aec0;
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 24px
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width:900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding-bottom: 10px
+            }
+
+            .app-shell {
+                grid-template-columns: 1fr
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 260px;
+                height: 100vh;
+                z-index: 20;
+                transform: translateX(-100%)
+            }
+
+            .sidebar.mobile-visible {
+                transform: translateX(0)
+            }
+
+            .hamburger {
+                display: block
+            }
+
+            main {
+                padding: 10px
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr
+            }
+
+            form.row {
+                grid-template-columns: 1fr
+            }
+
+            .chat-container {
+                height: 300px
+            }
+        }
+
+        /* ---------- Tiny Animations ---------- */
+        .fade-in {
+            animation: appear .32s ease both
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(6px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ---------- Footer ---------- */
+        footer {
+            padding: 18px;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px
+        }
+
+        body.dark-mode footer {
+            color: #a0aec0;
+        }
+
+        /* ---------- Enhanced Styles ---------- */
+        .toggle-btn {
+            cursor: pointer;
+            font-size: 18px
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 20px
+        }
+
+        .calendar div {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #e6eef8;
+            border-radius: 5px
+        }
+
+        body.dark-mode .calendar div {
+            border-color: #4a5568;
+        }
+
+        .calendar .header {
+            font-weight: bold
+        }
+
+        .notification {
+            background: #fefcbf;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px
+        }
+
+        body.dark-mode .notification {
+            background: #744210;
+            color: #fff;
+        }
+
+        /* ---------- Health Styles ---------- */
+        :root {
+            --primary: #1b8ef2;
+            --secondary: #19c8c8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        .health-ring {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 20px auto
+        }
+
+        .ring {
+            fill: none;
+            stroke-width: 14;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%
+        }
+
+        .ring-bg {
+            stroke: #e5e7eb
+        }
+
+        .ring-steps {
+            stroke: url(#gradSteps);
+            animation: pulse 4s ease-in-out infinite
+        }
+
+        .ring-heart {
+            stroke: url(#gradHeart);
+            animation: pulse 2s ease-in-out infinite
+        }
+
+        .ring-sleep {
+            stroke: url(#gradSleep);
+            animation: wave 6s ease-in-out infinite
+        }
+
+        .ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-weight: 700;
+            font-size: 20px
+        }
+
+        .ring-text small {
+            display: block;
+            font-size: 14px;
+            opacity: 0.8
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.8;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05)
+            }
+        }
+
+        @keyframes wave {
+            0% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+
+            100% {
+                transform: translateY(0)
+            }
+        }
+
+        .ecg-line {
+            stroke: #ef4444;
+            stroke-width: 3;
+            fill: none;
+            animation: ecg 2s linear infinite
+        }
+
+        @keyframes ecg {
+            from {
+                stroke-dashoffset: 0
+            }
+
+            to {
+                stroke-dashoffset: -100
+            }
+        }
+
+        .steps-shoe {
+            font-size: 40px;
+            animation: walk 2s infinite
+        }
+
+        @keyframes walk {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0)
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(15deg)
+            }
+        }
+
+        .health-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 20px
+        }
+
+        .health-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s
+        }
+
+        .health-card:hover {
+            transform: translateY(-8px) scale(1.03)
+        }
+
+        body.dark-mode .health-card {
+            background: #2d3748
+        }
+
+        .health-card i {
+            font-size: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px
+        }
+
+        .trend-up {
+            color: var(--success)
+        }
+
+        .trend-down {
+            color: var(--danger)
+        }
+
+        #healthCharts canvas {
+            border-radius: 12px;
+            margin-top: 16px
+        }
+
+        .goal-celebrate {
+            animation: celebrate 1s
+        }
+
+        @keyframes celebrate {
+            0% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.2)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden>
+                <rect x="2" y="2" width="20" height="20" rx="6" fill="#fff" opacity="0.12" />
+                <path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </svg>
+            <div>
+                <div style="font-size:16px">Healthify</div>
+                <div style="font-size:12px;opacity:.9">Doctor Digital Appointment </div>
+            </div>
+        </div>
+        <nav>
+            <i id="hamburger" class="fa-solid fa-bars hamburger" style="color: #fff; margin-right: 10px;"></i>
+            <div class="muted-sm"></div>
+            <button id="openLogin" class="btn" title="Login or Signup">
+                <i class="fa-solid fa-right-to-bracket"></i>
+            </button>
+            <button id="logoutBtn" class="btn secondary" style="display:none">Logout</button>
+            <i id="darkModeToggle" class="fa-solid fa-moon toggle-btn" style="color: #fff; margin-left: 10px;"></i>
+        </nav>
+    </header>
+    <main id="app" class="fade-in">
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-card">
+                <h1>Book Doctor Appointments fast & simple</h1>
+                <p class="muted" style="margin-top:8px">Search doctors by specialty, book a slot, get digital
+                    prescriptions
+                    all in one place. Now with real-time chat!</p>
+                <div class="searchbar" style="margin-top:14px">
+                    <input id="globalSearch"
+                        placeholder="Search doctors, specialties or location (e.g., cardiologist)" />
+                    <button id="searchBtn" class="smallbtn"><i class="fa-solid fa-search"></i> Search</button>
+                </div>
+                <div class="grid-3" style="margin-top:18px">
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <div>
+                                <div class="muted">Available Doctors</div>
+                                <div style="font-weight:700">Find certified specialists</div>
+                            </div>
+                            <div class="pill">Instant</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div>
+                            <div class="muted">Digital Prescription</div>
+                            <div style="font-weight:700">Download & share prescriptions</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div>
+                            <div class="muted">Real-time Chat</div>
+                            <div style="font-weight:700">Communicate with doctors</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-card" style="text-align:center">
+                <img src="" alt=""
+                    style="width:110px;height:110px;margin:auto;background:linear-gradient(180deg,#e6f7ff,#fff);border-radius:50%;display:block; animation: spin 8s linear infinite;" />
+                <h3 style="margin-top:14px">Your health. One platform.</h3>
+                <p class="muted" style="margin:10px 0 18px">Register as Patient or Doctor secure & simple</p>
+                <button id="ctaSignup" class="btn" style="width:100%"><i class="fa-solid fa-user-plus"></i> Get
+                    Started</button>
+            </div>
+        </section>
+        <!-- SEARCH RESULTS -->
+        <section id="results" style="display:none;margin-bottom:18px"></section>
+        <!-- APP SHELL -->
+        <section id="shell" class="app-shell" style="display:none">
+            <aside class="sidebar" id="sidebar">
+                <!-- user info -->
+                <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+                    <div class="avatar" id="sideAvatar">U</div>
+                    <div>
+                        <div id="sideName" style="font-weight:700">User</div>
+                        <div class="muted-sm" id="sideRole">Role</div>
+                    </div>
+                </div>
+                <!-- menu -->
+                <div id="menu">
+                    <!-- items injected -->
+                </div>
+            </aside>
+            <section class="content" id="content">
+                <!-- dynamic content here -->
+                <div id="homeView" class="fade-in">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                        <div>
+                            <div style="font-size:20px;font-weight:700" id="greeting">Welcome</div>
+                            <div class="muted-sm">Overview of your account</div>
+                        </div>
+                        <div class="flex">
+                            <div class="card" style="padding:10px 14px">
+                                <div style="font-size:14px">Upcoming</div>
+                                <div id="upcomingCount" style="font-weight:700">0</div>
+                            </div>
+                            <div class="card" style="padding:10px 14px;margin-left:8px">
+                                <div style="font-size:14px">Prescriptions</div>
+                                <div id="presCount" style="font-weight:700">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="homeBlocks" class="grid-3">
+                        <!-- info cards -->
+                    </div>
+                </div>
+            </section>
+        </section>
+        <footer>Created BY Nirmal Phadera </footer>
+    </main>
+    <!-- LOGIN / SIGNUP MODAL -->
+    <div id="modal"
+        style="position:fixed;inset:0;background:rgba(2,6,23,0.5);display:none;align-items:center;justify-content:center;padding:20px">
+        <div
+            style="width:100%;max-width:920px;background:#fff;border-radius:12px;padding:20px;box-shadow:0 30px 80px rgba(2,6,23,0.4)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <h3 id="modalTitle">Login</h3>
+                <button id="closeModal" class="btn secondary"><i class="fa-solid fa-times"></i> Close</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 380px;gap:18px">
+                <div>
+                    <!-- LOGIN FORM -->
+                    <div id="loginForm">
+                        <label>Email</label>
+                        <input id="loginEmail" placeholder="you@example.com" required />
+                        <label style="margin-top:10px">Password</label>
+                        <input id="loginPass" type="password" placeholder="password" required />
+                        <label style="margin-top:10px">Role</label>
+                        <select id="loginRole">
+                            <option value="patient">Patient</option>
+                            <option value="doctor">Doctor</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <div style="margin-top:14px;display:flex;gap:8px">
+                            <button id="doLogin" class="btn"><i class="fa-solid fa-sign-in-alt"></i> Login</button>
+                            <button id="switchToSignup" class="btn secondary" style="gap:8px;">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>Sign up</span>
+                            </button>
+                        </div>
+                        <p class="muted-sm" style="margin-top:12px">Tip: Use sample doctors/patients seeded on first
+                            load or create
+                            a new account.</p>
+                    </div>
+                    <!-- SIGNUP FORM -->
+                    <div id="signupForm" style="display:none">
+                        <label>Role</label>
+                        <select id="signupRole">
+                            <option value="patient">Patient</option>
+                            <option value="doctor">Doctor</option>
+                        </select>
+                        <div id="signupFields" style="margin-top:8px">
+                            <label>Full Name</label>
+                            <input id="signupName" required />
+                            <label style="margin-top:8px">Email</label>
+                            <input id="signupEmail" type="email" required />
+                            <label style="margin-top:8px">Phone</label>
+                            <input id="signupPhone" type="tel" required />
+                            <div id="doctorExtra" style="display:none">
+                                <label style="margin-top:8px">Specialization</label>
+                                <input id="signupSpec" placeholder="Cardiologist, Dentist..." />
+                                <label style="margin-top:8px">Experience (years)</label>
+                                <input id="signupExp" type="number" min="0" />
+                            </div>
+                            <label style="margin-top:8px">Password</label>
+                            <input id="signupPass" type="password" required />
+                            <div style="margin-top:12px">
+                                <button id="doSignup" class="btn"><i class="fa-solid fa-save"></i> Create
+                                    Account</button>
+                                <button id="switchToLogin" class="btn secondary"><i class="fa-solid fa-arrow-left"></i>
+                                    Back to Login</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background:linear-gradient(180deg,#f8feff,#fff);border-radius:12px;padding:16px;">
+                    <h4 style="margin-bottom:8px">Why create an account?</h4>
+                    <ul class="muted-sm" style="margin-left:16px">
+                        <li>Book & manage appointments</li>
+                        <li>Receive digital prescriptions</li>
+                        <li>Doctors can manage schedules & prescribe</li>
+                        <li>Real-time chat with your doctor/patient</li>
+                    </ul>
+                    <hr style="margin:12px 0">
+                    <h5 style="margin-bottom:6px">Quick Demo Accounts</h5>
+                    <div class="muted-sm">
+                        <div>Doctor: doc1@demo / pass (role: doctor)</div>
+                        <div>Patient: pat1@demo / pass (role: patient)</div>
+                        <div>Admin: admin@demo / pass (role: admin)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        /* ---------- Basic SPA State & Helpers ---------- */
+        const State = {
+            currentUser: null,
+            usersKey: 'h_users_v1',
+            apptsKey: 'h_appts_v1',
+            presKey: 'h_pres_v1',
+            chatKey: 'h_chats_v1',
+            darkMode: false,
+            chatPolling: null
+        };
+        const $ = (id) => document.getElementById(id);
+        const toast = (msg) => { alert(msg) }
+        /* ---------- Seed initial data on first load ---------- */
+        function seedData() {
+            if (!localStorage.getItem(State.usersKey)) {
+                const users = [
+                    { id: uid(), name: 'Dr. Aashish', email: 'doc1@demo', phone: '9800000001', role: 'doctor', spec: 'Cardiologist', exp: 8, password: 'pass', approved: true },
+                    { id: uid(), name: 'Dr. Sunita', email: 'doc2@demo', phone: '9800000002', role: 'doctor', spec: 'Dentist', exp: 5, password: 'pass', approved: true },
+                    { id: uid(), name: 'Nirmal', email: 'pat1@demo', phone: '9800000010', role: 'patient', password: 'pass' },
+                    { id: uid(), name: 'Admin', email: 'admin@demo', phone: '9800000000', role: 'admin', password: 'pass' }
+                ];
+                localStorage.setItem(State.usersKey, JSON.stringify(users));
+                localStorage.setItem(State.apptsKey, JSON.stringify([]));
+                localStorage.setItem(State.presKey, JSON.stringify([]));
+                localStorage.setItem(State.chatKey, JSON.stringify([]));
+            }
+        }
+        seedData();
+        /* ---------- Storage helpers ---------- */
+        function getUsers() { return JSON.parse(localStorage.getItem(State.usersKey) || '[]') }
+        function saveUsers(u) { localStorage.setItem(State.usersKey, JSON.stringify(u)) }
+        function getAppts() { return JSON.parse(localStorage.getItem(State.apptsKey) || '[]') }
+        function saveAppts(a) { localStorage.setItem(State.apptsKey, JSON.stringify(a)) }
+        function getPres() { return JSON.parse(localStorage.getItem(State.presKey) || '[]') }
+        function savePres(p) { localStorage.setItem(State.presKey, JSON.stringify(p)) }
+        function getChats() { return JSON.parse(localStorage.getItem(State.chatKey) || '[]') }
+        function saveChats(c) { localStorage.setItem(State.chatKey, JSON.stringify(c)) }
+        /* ---------- UID ---------- */
+        function uid() { return 'id-' + Math.random().toString(36).slice(2, 9) }
+        /* ---------- UI Entry Points ---------- */
+        const openLogin = $('openLogin'), ctaSignup = $('ctaSignup'), modal = $('modal'),
+            closeModal = $('closeModal'), switchToSignup = $('switchToSignup'),
+            switchToLogin = $('switchToLogin'), doLogin = $('doLogin'),
+            doSignup = $('doSignup'), logoutBtn = $('logoutBtn'),
+            darkModeToggle = $('darkModeToggle'), hamburger = $('hamburger');
+        openLogin.onclick = () => openModal('login');
+        ctaSignup.onclick = () => openModal('signup');
+        closeModal.onclick = () => closeModalFn();
+        switchToSignup.onclick = () => showSignup();
+        switchToLogin.onclick = () => showLogin();
+        hamburger.onclick = () => $('sidebar').classList.toggle('mobile-visible');
+        /* ---------- Dark Mode Toggle ---------- */
+        darkModeToggle.onclick = () => {
+            State.darkMode = !State.darkMode;
+            document.body.classList.toggle('dark-mode', State.darkMode);
+            darkModeToggle.className = State.darkMode ? 'fa-solid fa-sun toggle-btn' : 'fa-solid fa-moon toggle-btn';
+            localStorage.setItem('h_darkMode', State.darkMode);
+        };
+        (function loadDarkMode() {
+            State.darkMode = JSON.parse(localStorage.getItem('h_darkMode') || 'false');
+            if (State.darkMode) darkModeToggle.click();
+        })();
+        /* ---------- Modal Flow ---------- */
+        function openModal(mode = 'login') {
+            modal.style.display = 'flex';
+            $('modalTitle').innerText = mode === 'login' ? 'Login' : 'Sign up';
+
+            // Always reset to correct form
+            if (mode === 'login') {
+                showLogin();
+            } else {
+                showSignup();
+            }
+        }
+
+        function showLogin() {
+            $('loginForm').style.display = 'block';
+            $('signupForm').style.display = 'none';
+            $('modalTitle').innerText = 'Login';
+        }
+
+        function showSignup() {
+            $('loginForm').style.display = 'none';
+            $('signupForm').style.display = 'block';
+            $('modalTitle').innerText = 'Create Account';
+            $('signupRole').dispatchEvent(new Event('change')); // refresh doctor fields
+        }
+        function closeModalFn() { modal.style.display = 'none' }
+        function showSignup() {
+            $('loginForm').style.display = 'none'; $('signupForm').style.display = 'block';
+            $('signupRole').dispatchEvent(new Event('change'));
+            $('modalTitle').innerText = 'Create Account';
+        }
+        function showLogin() {
+            $('loginForm').style.display = 'block'; $('signupForm').style.display = 'none';
+            $('modalTitle').innerText = 'Login';
+        }
+        /* ---------- Signup role dynamic fields ---------- */
+        $('signupRole').addEventListener('change', e => {
+            if (e.target.value === 'doctor') $('doctorExtra').style.display = 'block'; else $('doctorExtra').style.display = 'none';
+        });
+        /* ---------- Signup logic with validation ---------- */
+        doSignup.onclick = () => {
+            const role = $('signupRole').value, name = $('signupName').value.trim(), email = $('signupEmail').value.trim(),
+                phone = $('signupPhone').value.trim(), pass = $('signupPass').value.trim();
+            if (!name || !email || !phone || !pass || !/^\S+@\S+\.\S+$/.test(email) || phone.length < 10) { toast('Please fill all fields correctly'); return }
+            const users = getUsers();
+            if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) { toast('Email already registered'); return }
+            const newUser = { id: uid(), name, role, email, phone, password: pass, approved: role === 'patient' };
+            if (role === 'doctor') {
+                newUser.spec = $('signupSpec').value || 'General';
+                newUser.exp = parseInt($('signupExp').value || 0);
+                newUser.approved = true;   // ← NOW AUTO-APPROVED!
+            }
+            users.push(newUser); saveUsers(users);
+            toast(role === 'doctor' ? 'Account created. Awaiting admin approval.' : 'Account created. You can login now.');
+            showLogin();
+        };
+        /* ---------- Login Logic ---------- */
+        doLogin.onclick = () => {
+            const email = $('loginEmail').value.trim(), pass = $('loginPass').value, role = $('loginRole').value;
+            const user = getUsers().find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass && u.role === role);
+            if (!user) { toast('Invalid credentials or role mismatch'); return }
+            if (user.role === 'doctor' && !user.approved) { toast('Account awaiting approval'); return }
+            State.currentUser = user; localStorage.setItem('h_currentUser', JSON.stringify(user));
+            modal.style.display = 'none';
+            afterLogin();
+        };
+        /* ---------- Load current user if any ---------- */
+        (function loadCurrent() {
+            const u = JSON.parse(localStorage.getItem('h_currentUser') || 'null');
+            if (u) { State.currentUser = u; afterLogin() }
+        })();
+        /* ---------- After Login - render shell ---------- */
+        function afterLogin() {
+            if (!State.currentUser) return;
+            $('openLogin').style.display = 'none';
+            $('logoutBtn').style.display = 'inline-block';
+            $('shell').style.display = 'grid';
+            $('sideName').innerText = State.currentUser.name;
+            $('sideRole').innerText = State.currentUser.role.toUpperCase();
+            $('sideAvatar').innerText = (State.currentUser.name || 'U')[0].toUpperCase();
+            renderMenuForRole(State.currentUser.role);
+            renderHome();
+            addHealthMenu();
+        }
+        /* ---------- Logout ---------- */
+        logoutBtn.onclick = () => {
+            if (State.chatPolling) clearInterval(State.chatPolling);
+            State.currentUser = null;
+            localStorage.removeItem('h_currentUser');
+            $('openLogin').style.display = 'inline-block';
+            $('logoutBtn').style.display = 'none';
+            $('shell').style.display = 'none';
+            toast('Logged out');
+        };
+        /* ---------- Menu render with icons ---------- */
+        function renderMenuForRole(role) {
+            const menu = $('menu'); menu.innerHTML = '';
+            const items = (role === 'patient') ? [
+                { id: 'dashboard', label: 'Dashboard', icon: 'fa-home' },
+                { id: 'book', label: 'Book Appointment', icon: 'fa-calendar-plus' },
+                { id: 'myappts', label: 'My Appointments', icon: 'fa-list' },
+                { id: 'mypres', label: 'My Prescriptions', icon: 'fa-file-medical' },
+                { id: 'chat', label: 'Chat', icon: 'fa-comments' },
+                { id: 'profile', label: 'Profile', icon: 'fa-user' }
+            ] : (role === 'doctor') ? [
+                { id: 'dashboard', label: 'Dashboard', icon: 'fa-home' },
+                { id: 'today', label: "Today's Appointments", icon: 'fa-calendar-day' },
+                { id: 'write', label: 'Write Prescription', icon: 'fa-pen' },
+                { id: 'chat', label: 'Chat', icon: 'fa-comments' },
+                { id: 'profile', label: 'Profile', icon: 'fa-user' }
+            ] : [
+                { id: 'dashboard', label: 'Overview', icon: 'fa-home' },
+                { id: 'manageDoctors', label: 'Manage Doctors', icon: 'fa-user-md' },
+                { id: 'managePatients', label: 'Manage Patients', icon: 'fa-users' },
+                { id: 'reports', label: 'Reports', icon: 'fa-chart-bar' }
+            ];
+            items.forEach(it => {
+                const el = document.createElement('div'); el.className = 'menu-item'; el.id = 'menu-' + it.id;
+                el.innerHTML = `<i class="fa-solid ${it.icon}"></i><div>${it.label}</div>`; el.onclick = () => menuClick(it.id);
+                menu.appendChild(el);
+            });
+            menu.firstChild.classList.add('active');
+        }
+        /* ---------- Menu click handlers ---------- */
+        function menuClick(id) {
+            // remove active
+            [...$('menu').children].forEach(c => c.classList.remove('active'));
+            $('menu-' + id).classList.add('active');
+            if (window.innerWidth <= 900) $('sidebar').classList.remove('mobile-visible');
+            // route
+            if (id === 'dashboard') renderHome();
+            else if (id === 'book') renderBook();
+            else if (id === 'myappts') renderMyAppts();
+            else if (id === 'mypres') renderMyPres();
+            else if (id === 'today') renderToday();
+            else if (id === 'write') renderWritePres();
+            else if (id === 'manageDoctors') renderManageDoctors();
+            else if (id === 'managePatients') renderManagePatients();
+            else if (id === 'reports') renderReports();
+            else if (id === 'profile') renderProfile();
+            else if (id === 'chat') renderChat();
+            else if (id === 'health') renderHealthDashboard();
+        }
+        /* ---------- Home block with notifications ---------- */
+        function renderHome() {
+            $('content').innerHTML = document.getElementById('homeView').outerHTML;
+            // update counts
+            const appts = getAppts().filter(a => (a.patientId === State.currentUser.id) || (a.doctorId === State.currentUser.id));
+            $('upcomingCount').innerText = appts.filter(a => !a.completed).length;
+            const pres = getPres().filter(p => p.patientId === State.currentUser.id || p.doctorId === State.currentUser.id);
+            $('presCount').innerText = pres.length;
+            $('greeting').innerText = `Hello, ${State.currentUser.name.split(' ')[0]}`;
+            // add notifications for upcoming appointments
+            const upcoming = appts.filter(a => !a.completed && new Date(a.date + ' ' + a.time) > new Date());
+            const notifHtml = upcoming.map(a => `<div class="notification">Upcoming: ${a.reason} on ${a.date} at ${a.time}</div>`).join('');
+            $('homeView').insertAdjacentHTML('afterbegin', notifHtml);
+            // add quick blocks
+            const hb = document.querySelector('#homeBlocks');
+            if (hb) {
+                hb.innerHTML = '';
+                if (State.currentUser.role === 'patient') {
+                    hb.innerHTML = `
+        <div class="card"><div style="font-weight:700">Book a Doctor</div><div class="muted">Search and choose available doctors</div>
+        <div style="margin-top:12px"><button class="btn" onclick="menuClick('book')"><i class="fa-solid fa-calendar-plus"></i> Book Now</button></div></div>`;
+                    hb.innerHTML += `<div class="card"><div style="font-weight:700">My Appointments</div><div class="muted">Manage your bookings</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('myappts')"><i class="fa-solid fa-list"></i> View</button></div></div>`;
+                    hb.innerHTML += `<div class="card"><div style="font-weight:700">Chat with Doctor</div><div class="muted">Real-time communication</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('chat')"><i class="fa-solid fa-comments"></i> Chat</button></div></div>`;
+                } else if (State.currentUser.role === 'doctor') {
+                    hb.innerHTML = `<div class="card"><div style="font-weight:700">Today's Appointments</div><div class="muted">See your schedule</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('today')"><i class="fa-solid fa-calendar-day"></i> Open</button></div></div>`;
+                    hb.innerHTML += `<div class="card"><div style="font-weight:700">Write Prescription</div><div class="muted">Quickly generate prescriptions</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('write')"><i class="fa-solid fa-pen"></i> Start</button></div></div>`;
+                    hb.innerHTML += `<div class="card"><div style="font-weight:700">Chat with Patients</div><div class="muted">Communicate securely</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('chat')"><i class="fa-solid fa-comments"></i> Chat</button></div></div>`;
+                } else {
+                    hb.innerHTML = `<div class="card"><div style="font-weight:700">Doctors</div><div class="muted">Manage doctor accounts</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('manageDoctors')"><i class="fa-solid fa-user-md"></i> Manage</button></div></div>`;
+                    hb.innerHTML += `<div class="card"><div style="font-weight:700">Patients</div><div class="muted">Manage patient accounts</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('managePatients')"><i class="fa-solid fa-users"></i> Manage</button></div></div>`;
+                    hb.innerHTML += `<div class="card"><div style="font-weight:700">Analytics</div><div class="muted">System usage & reports</div><div style="margin-top:12px"><button class="btn" onclick="menuClick('reports')"><i class="fa-solid fa-chart-bar"></i> Open</button></div></div>`;
+                }
+            }
+        }
+        /* ---------- Global Search Implementation ---------- */
+        $('searchBtn').onclick = () => {
+            const query = $('globalSearch').value.trim().toLowerCase();
+            if (!query) return;
+            const doctors = getUsers().filter(u => u.role === 'doctor' && u.approved && (u.name.toLowerCase().includes(query) || u.spec.toLowerCase().includes(query)));
+            let html = doctors.map(d => `<div class="doc-card card" style="margin-bottom:10px"><div class="avatar">${d.name[0]}</div><div><div style="font-weight:700">${d.name}</div><div class="muted-sm">${d.spec} • ${d.exp} years exp</div></div><button class="btn" onclick="bookWithDoctor('${d.id}')"><i class="fa-solid fa-calendar-plus"></i> Book</button></div>`).join('');
+            $('results').innerHTML = html || '<div class="muted">No results found</div>';
+            $('results').style.display = 'block';
+        };
+        window.bookWithDoctor = function (doctorId) {
+            if (!State.currentUser || State.currentUser.role !== 'patient') { toast('Login as patient to book'); return; }
+            menuClick('book');
+            setTimeout(() => { $('doctorSelect').value = doctorId; }, 100);
+        };
+        /* ---------- Book appointment (patient) with calendar view ---------- */
+        function renderBook() {
+            const doctors = getUsers().filter(u => u.role === 'doctor' && u.approved);
+            const html = `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div><h3>Book Appointment</h3><div class="muted-sm">Choose doctor and slot</div></div>
+      </div>
+      <div class="card">
+        <form id="bookForm" class="row">
+          <div>
+            <label>Doctor</label>
+            <select id="doctorSelect">${doctors.map(d => `<option value="${d.id}">${d.name} — ${d.spec}</option>`).join('')}</select>
+          </div>
+          <div>
+            <label>Date</label>
+            <input id="apptDate" type="date" min="${new Date().toISOString().split('T')[0]}" required />
+          </div>
+          <div>
+            <label>Time</label>
+            <input id="apptTime" type="time" required />
+          </div>
+          <div>
+            <label>Reason / Symptoms</label>
+            <input id="apptReason" placeholder="e.g., chest pain, cough" required />
+          </div>
+          <div style="grid-column:1/-1;margin-top:12px">
+            <button type="button" id="saveAppt" class="btn"><i class="fa-solid fa-save"></i> Save Appointment</button>
+          </div>
+        </form>
+        <div id="calendarView" class="calendar"></div>
+      </div>
+    </div>`;
+            $('content').innerHTML = html;
+            renderCalendar();
+            document.getElementById('saveAppt').onclick = () => {
+                const doctorId = $('doctorSelect').value, date = $('apptDate').value, time = $('apptTime').value, reason = $('apptReason').value;
+                if (!date || !time || !reason) { toast('Fill all fields'); return }
+                const appts = getAppts();
+                if (appts.some(a => a.doctorId === doctorId && a.date === date && a.time === time)) { toast('Slot already booked'); return }
+                appts.push({ id: uid(), doctorId, patientId: State.currentUser.id, date, time, reason, createdAt: Date.now(), completed: false });
+                saveAppts(appts); toast('Appointment saved'); menuClick('myappts');
+            };
+        }
+        /* ---------- Simple Calendar View ---------- */
+        function renderCalendar() {
+            const calendar = $('calendarView');
+            if (!calendar) return;
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            let html = days.map(d => `<div class="header">${d}</div>`).join('');
+            const today = new Date();
+            const startDay = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
+            for (let i = 0; i < startDay; i++) html += '<div></div>';
+            const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+            for (let i = 1; i <= daysInMonth; i++) html += `<div>${i}</div>`;
+            calendar.innerHTML = html;
+        }
+        /* ---------- My Appointments (patient) ---------- */
+        function renderMyAppts() {
+            const appts = getAppts().filter(a => a.patientId === State.currentUser.id).sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+            let html = `<h3>My Appointments</h3><div class="muted-sm">Manage your bookings</div><div style="margin-top:12px">${appts.length ? appts.map(a => {
+                const doc = getUsers().find(u => u.id === a.doctorId) || { name: 'Unknown' };
+                return `<div class="appt">
+      <div><div style="font-weight:700">${doc.name}</div><div class="muted-sm">${a.date} ${a.time} • ${a.reason || ''}</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" onclick='completeAppt("${a.id}")'><i class="fa-solid fa-check"></i> Mark Done</button>
+        <button class="btn secondary" onclick='cancelAppt("${a.id}")'><i class="fa-solid fa-times"></i> Cancel</button>
+      </div>
+    </div>`;
+            }).join('') : 'No appointments yet'}</div>`;
+            $('content').innerHTML = `<div class="card">${html}</div>`;
+        }
+        window.completeAppt = function (id) {
+            const appts = getAppts(); const a = appts.find(x => x.id === id); if (!a) return;
+            a.completed = true; saveAppts(appts); toast('Marked completed'); renderMyAppts();
+        }
+        window.cancelAppt = function (id) {
+            let appts = getAppts(); appts = appts.filter(x => x.id !== id); saveAppts(appts); toast('Cancelled'); renderMyAppts();
+        }
+        /* ---------- My Prescriptions (patient) ---------- */
+        function renderMyPres() {
+            const pres = getPres().filter(p => p.patientId === State.currentUser.id);
+            let html = `<h3>My Prescriptions</h3><div class="muted-sm">View/download prescriptions</div><div style="margin-top:12px">${pres.length ? pres.map(p => {
+                const doc = getUsers().find(u => u.id === p.doctorId) || { name: 'Unknown' };
+                return `<div class="card" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-weight:700">${p.title || 'Prescription'}</div><div class="muted-sm">${doc.name} • ${new Date(p.date).toLocaleString()}</div></div>
+        <div><button class="btn" onclick='downloadPres("${p.id}")'><i class="fa-solid fa-download"></i> Download</button></div>
+      </div>
+      <div style="margin-top:10px">${p.meds.map(m => `<div class="chip">${m.name} — ${m.dose} — ${m.freq}</div>`).join(' ')}</div>
+      <div style="margin-top:10px" class="muted-sm">Notes: ${p.notes || 'None'}</div>
+    </div>`;
+            }).join('') : 'No prescriptions yet'}</div>`;
+            $('content').innerHTML = html;
+        }
+        window.downloadPres = function (id) {
+            const p = getPres().find(x => x.id === id); if (!p) return;
+            const doc = getUsers().find(u => u.id === p.doctorId) || { name: 'Doctor' };
+            const pat = getUsers().find(u => u.id === p.patientId) || { name: 'Patient' };
+            let text = `Prescription\nDoctor: ${doc.name}\nPatient: ${pat.name}\nDate: ${new Date(p.date).toLocaleString()}\n\nMeds:\n`;
+            p.meds.forEach(m => text += `- ${m.name} | ${m.dose} | ${m.freq}\n`);
+            text += `\nNotes: ${p.notes || 'None'}`;
+            const blob = new Blob([text], { type: 'text/plain' }); const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `prescription-${p.id}.txt`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        }
+        /* ---------- Today's Appts (doctor) ---------- */
+        function renderToday() {
+            const todayDate = new Date().toISOString().split('T')[0];
+            const appts = getAppts().filter(a => a.doctorId === State.currentUser.id && a.date >= todayDate).sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+            let html = `<h3>Today's Appointments</h3><div class="muted-sm">All upcoming</div><div style="margin-top:12px">${appts.length ? appts.map(a => {
+                const pat = getUsers().find(u => u.id === a.patientId) || { name: 'Unknown' };
+                return `<div class="appt">
+      <div><div style="font-weight:700">${pat.name}</div><div class="muted-sm">${a.date} ${a.time} • ${a.reason || ''}</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" onclick='completeAppt("${a.id}")'><i class="fa-solid fa-check"></i> Complete</button>
+        <button class="btn" onclick='prescribeForAppt("${a.id}")'><i class="fa-solid fa-pen"></i> Prescribe</button>
+        <button class="btn secondary" onclick='chatWithUser("${a.patientId}")'><i class="fa-solid fa-comments"></i> Chat</button>
+      </div>
+    </div>`;
+            }).join('') : 'No appointments today'}</div>`;
+            $('content').innerHTML = `<div class="card">${html}</div>`;
+        }
+        window.prescribeForAppt = function (apptId) {
+            const appt = getAppts().find(a => a.id === apptId);
+            if (!appt) return;
+            menuClick('write');
+            setTimeout(() => {
+                $('presPatient').value = appt.patientId;
+                $('presTitle').value = `Prescription for ${appt.reason}`;
+            }, 100);
+        };
+        window.chatWithUser = function (userId) {
+            menuClick('chat');
+            setTimeout(() => {
+                $('chatSelect').value = userId;
+                $('chatSelect').dispatchEvent(new Event('change'));
+            }, 100);
+        };
+        /* ---------- Write Prescription (doctor) with notes ---------- */
+        function renderWritePres() {
+            const patients = getUsers().filter(u => u.role === 'patient');
+            const html = `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div><h3>Write Prescription</h3><div class="muted-sm">Add medications and notes</div></div>
+      </div>
+      <div class="card">
+        <form id="presForm" class="row">
+          <div>
+            <label>Patient</label>
+            <select id="presPatient">${patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select>
+          </div>
+          <div>
+            <label>Title</label>
+            <input id="presTitle" placeholder="e.g., Flu Treatment" />
+          </div>
+          <div style="grid-column:1/-1">
+            <label>Notes</label>
+            <textarea id="presNotes" placeholder="Additional instructions..."></textarea>
+          </div>
+          <div style="grid-column:1/-1">
+            <div id="medsList"></div>
+            <div class="med-row">
+              <input id="medName" placeholder="Medicine Name" style="flex:1" />
+              <input id="medDose" placeholder="Dose" style="width:100px" />
+              <input id="medFreq" placeholder="Frequency" style="width:150px" />
+              <button type="button" id="addMed" class="smallbtn"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+          </div>
+          <div style="grid-column:1/-1;margin-top:12px">
+            <button type="button" id="savePres" class="btn"><i class="fa-solid fa-save"></i> Save Prescription</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+            $('content').innerHTML = html;
+            const meds = [];
+            $('addMed').onclick = () => {
+                const name = $('medName').value.trim(), dose = $('medDose').value.trim(), freq = $('medFreq').value.trim();
+                if (!name || !dose || !freq) return;
+                meds.push({ name, dose, freq });
+                $('medsList').innerHTML += `<div class="chip">${name} — ${dose} — ${freq} <i class="fa-solid fa-times" onclick="this.parentNode.remove()"></i></div>`;
+                $('medName').value = $('medDose').value = $('medFreq').value = '';
+            };
+            $('savePres').onclick = () => {
+                const patientId = $('presPatient').value, title = $('presTitle').value, notes = $('presNotes').value;
+                if (!patientId || meds.length === 0) { toast('Add patient and at least one med'); return }
+                const pres = getPres();
+                pres.push({ id: uid(), doctorId: State.currentUser.id, patientId, title, meds: [...meds], notes, date: Date.now() });
+                savePres(pres); toast('Prescription saved'); menuClick('dashboard');
+            };
+        }
+        /* ---------- Real-time Chat ---------- */
+        function renderChat() {
+            const isPatient = State.currentUser.role === 'patient';
+            const contacts = getUsers().filter(u => u.role === (isPatient ? 'doctor' : 'patient') && (isPatient || u.approved !== false));
+            const html = `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div><h3>Chat</h3><div class="muted-sm">Real-time communication</div></div>
+      </div>
+      <div class="card">
+        <label>Select ${isPatient ? 'Doctor' : 'Patient'}</label>
+        <select id="chatSelect">${contacts.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>
+        <div class="chat-container" id="chatContainer" style="margin-top:12px">
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input">
+            <input id="chatInput" placeholder="Type a message..." />
+            <button id="sendChat"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+            $('content').innerHTML = html;
+            const chatSelect = $('chatSelect');
+            chatSelect.onchange = () => loadChatMessages(chatSelect.value);
+            $('sendChat').onclick = () => sendMessage(chatSelect.value);
+            loadChatMessages(chatSelect.value);
+            if (State.chatPolling) clearInterval(State.chatPolling);
+            State.chatPolling = setInterval(() => loadChatMessages(chatSelect.value), 2000);
+            const inputArea = document.querySelector('.chat-input');
+            if (inputArea && !document.getElementById('shareHealthBtn')) {
+                const btn = document.createElement('button');
+                btn.innerHTML = '<i class="fa-solid fa-heart-pulse"></i>';
+                btn.title = "Share today's health";
+                btn.style.marginLeft = '8px';
+                btn.onclick = shareHealthInChat;
+                btn.id = 'shareHealthBtn';
+                inputArea.appendChild(btn);
+            }
+        }
+        function getConversationId(otherId) {
+            const ids = [State.currentUser.id, otherId].sort();
+            return ids.join('-');
+        }
+        function loadChatMessages(otherId) {
+            if (!otherId) return;
+            const convId = getConversationId(otherId);
+            const chats = getChats().filter(c => c.convId === convId);
+            const messagesHtml = chats.map(c => {
+                const isSent = c.senderId === State.currentUser.id;
+                return `<div class="message ${isSent ? 'sent' : 'received'}">${c.message}<div class="muted-sm right">${new Date(c.timestamp).toLocaleTimeString()}</div></div>`;
+            }).join('');
+            const chatMessages = $('chatMessages');
+            if (chatMessages) {
+                chatMessages.innerHTML = messagesHtml;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        function sendMessage(otherId) {
+            const message = $('chatInput').value.trim();
+            if (!message) return;
+            const convId = getConversationId(otherId);
+            const chats = getChats();
+            chats.push({ id: uid(), convId, senderId: State.currentUser.id, receiverId: otherId, message, timestamp: Date.now() });
+            saveChats(chats);
+            $('chatInput').value = '';
+            loadChatMessages(otherId);
+        }
+        window.shareHealthInChat = function () {
+            const h = HealthAPI.data;
+            const msg = `My health today:\nSteps: ${h.steps.toLocaleString()} steps\nHeart Rate: ${h.heartRate} bpm\nSleep: ${h.sleepHours}h\nWeight: ${h.weight}kg`;
+            const input = $('chatInput');
+            if (input) {
+                input.value = msg;
+                input.focus();
+            }
+        }
+        /* ---------- Manage Doctors (admin) with approval ---------- */
+        function renderManageDoctors() {
+            const doctors = getUsers().filter(u => u.role === 'doctor');
+            let html = `<h3>Manage Doctors</h3><div class="muted-sm">Approve or edit doctors</div><div style="margin-top:12px">${doctors.map(d => `
+    <div class="doc-card card" style="margin-bottom:10px">
+      <div class="avatar">${d.name[0]}</div>
+      <div><div style="font-weight:700">${d.name}</div><div class="muted-sm">${d.spec} • ${d.exp} years • ${d.email}</div></div>
+      <div>${d.approved ? '<span class="pill">Approved</span>' : '<button class="btn" onclick=\'approveDoctor("${d.id}")\'><i class="fa-solid fa-check"></i> Approve</button>'}</div>
+    </div>`).join('')}</div>`;
+            $('content').innerHTML = html;
+        }
+        window.approveDoctor = function (id) {
+            const users = getUsers(); const d = users.find(u => u.id === id);
+            if (d) { d.approved = true; saveUsers(users); toast('Approved'); renderManageDoctors(); }
+        };
+        /* ---------- Manage Patients (admin) ---------- */
+        function renderManagePatients() {
+            const patients = getUsers().filter(u => u.role === 'patient');
+            let html = `<h3>Manage Patients</h3><div class="muted-sm">View patient details</div><div style="margin-top:12px">${patients.map(p => `
+    <div class="doc-card card" style="margin-bottom:10px">
+      <div class="avatar">${p.name[0]}</div>
+      <div><div style="font-weight:700">${p.name}</div><div class="muted-sm">${p.email} • ${p.phone}</div></div>
+      <button class="btn secondary" onclick='deleteUser("${p.id}")'><i class="fa-solid fa-trash"></i> Delete</button>
+    </div>`).join('')}</div>`;
+            $('content').innerHTML = html;
+        }
+        window.deleteUser = function (id) {
+            if (confirm('Delete user?')) {
+                let users = getUsers(); users = users.filter(u => u.id !== id);
+                saveUsers(users); toast('Deleted'); menuClick(State.currentUser.role === 'admin' ? 'managePatients' : 'dashboard');
+            }
+        };
+        /* ---------- Reports (admin) ---------- */
+        function renderReports() {
+            const totalUsers = getUsers().length;
+            const totalAppts = getAppts().length;
+            const totalPres = getPres().length;
+            const totalChats = getChats().length;
+            let html = `<h3>System Reports</h3><div class="muted-sm">Usage analytics</div>
+    <div class="grid-3" style="margin-top:12px">
+      <div class="card"><div style="font-weight:700">Total Users</div><div>${totalUsers}</div></div>
+      <div class="card"><div style="font-weight:700">Appointments</div><div>${totalAppts}</div></div>
+      <div class="card"><div style="font-weight:700">Prescriptions</div><div>${totalPres}</div></div>
+      <div class="card"><div style="font-weight:700">Chat Messages</div><div>${totalChats}</div></div>
+    </div>`;
+            $('content').innerHTML = html;
+        }
+        /* ---------- Profile Edit ---------- */
+        function renderProfile() {
+            const u = State.currentUser;
+            let html = `<h3>Profile</h3><div class="muted-sm">Edit your details</div>
+    <div class="card" style="margin-top:12px">
+      <form id="profileForm" class="row">
+        <div>
+          <label>Name</label>
+          <input id="profName" value="${u.name}" required />
+        </div>
+        <div>
+          <label>Email</label>
+          <input id="profEmail" value="${u.email}" disabled />
+        </div>
+        <div>
+          <label>Phone</label>
+          <input id="profPhone" value="${u.phone}" required />
+        </div>
+        <div>
+          <label>New Password (optional)</label>
+          <input id="profPass" type="password" />
+        </div>
+        ${u.role === 'doctor' ? `
+        <div>
+          <label>Specialization</label>
+          <input id="profSpec" value="${u.spec}" />
+        </div>
+        <div>
+          <label>Experience</label>
+          <input id="profExp" type="number" value="${u.exp}" />
+        </div>` : ''}
+        <div style="grid-column:1/-1;margin-top:12px">
+          <button type="button" id="saveProfile" class="btn"><i class="fa-solid fa-save"></i> Save</button>
+        </div>
+      </form>
+    </div>`;
+            $('content').innerHTML = html;
+            $('saveProfile').onclick = () => {
+                const name = $('profName').value.trim(), phone = $('profPhone').value.trim(), pass = $('profPass').value.trim();
+                if (!name || !phone) { toast('Fill required fields'); return }
+                const users = getUsers(); const user = users.find(x => x.id === u.id);
+                user.name = name; user.phone = phone;
+                if (pass) user.password = pass;
+                if (u.role === 'doctor') { user.spec = $('profSpec').value; user.exp = parseInt($('profExp').value || 0); }
+                saveUsers(users); State.currentUser = user; localStorage.setItem('h_currentUser', JSON.stringify(user));
+                toast('Profile updated'); afterLogin();
+            };
+        }
+        /* ---------- Health tracking API ---------- */
+        const HealthAPI = {
+            data: {
+                steps: 8421,
+                heartRate: 72,
+                sleepHours: 7.2,
+                calories: 2100,
+                weight: 68.5,
+                bloodPressure: "120/80",
+                lastSync: Date.now()
+            },
+            history: Array.from({ length: 7 }, (_, i) => ({
+                date: new Date(Date.now() - i * 86400000).toISOString().split('T')[0],
+                steps: Math.floor(Math.random() * 5000) + 6000,
+                heartRate: Math.floor(Math.random() * 20) + 65,
+                sleep: (Math.random() * 2 + 6).toFixed(1),
+                weight: (68 + Math.random() * 2 - 1).toFixed(1)
+            })).reverse()
+        };
+        async function connectHealthConnect() {
+            if (!('HealthConnect' in window)) return false;
+            try {
+                const permission = await HealthConnect.requestPermission([
+                    "STEPS", "HEART_RATE", "SLEEP", "ACTIVE_CALORIES_BURNED"
+                ]);
+                if (permission.granted) {
+                    const records = await HealthConnect.readRecords({
+                        types: ["STEPS", "HEART_RATE", "SLEEP"],
+                        timeRangeFilter: { operator: "BETWEEN", startTime: new Date().setHours(0, 0, 0, 0), endTime: Date.now() }
+                    });
+                    records.forEach(r => {
+                        if (r.type === "STEPS") HealthAPI.data.steps = r.count || 0;
+                        if (r.type === "HEART_RATE") HealthAPI.data.heartRate = Math.round(r.samples?.[0]?.bpm || 0);
+                        if (r.type === "SLEEP") HealthAPI.data.sleepHours = (r.duration / 3600000).toFixed(1);
+                    });
+                    HealthAPI.data.lastSync = Date.now();
+                    toast("Synced with Health Connect!");
+                    return true;
+                }
+            } catch (e) { console.log("Health Connect not available", e); }
+            return false;
+        }
+        function showManualHealthEntry() {
+            const html = `
+        <div class="card">
+          <h3>Update Today's Health Data</h3>
+          <form id="manualHealthForm" class="row">
+            <div><label>Steps</label><input type="number" id="manSteps" value="${HealthAPI.data.steps}"></div>
+            <div><label>Heart Rate (avg)</label><input type="number" id="manHR" value="${HealthAPI.data.heartRate}"></div>
+            <div><label>Sleep (hours)</label><input type="number" step="0.1" id="manSleep" value="${HealthAPI.data.sleepHours}"></div>
+            <div><label>Weight (kg)</label><input type="number" step="0.1" id="manWeight" value="${HealthAPI.data.weight}"></div>
+            <div style="grid-column:1/-1"><button type="submit" class="btn">Save Health Data</button></div>
+          </form>
+        </div>`;
+            return html;
+        }
+        function renderHealthDashboard() {
+            const h = HealthAPI.data;
+            const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+            if (h.steps >= 10000 && !localStorage.getItem('celebrated_today')) {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                localStorage.setItem('celebrated_today', 'yes');
+            }
+            if (new Date().getDate() !== new Date().getDate()) localStorage.removeItem('celebrated_today');
+            const rings = `
+        <svg width="0" height="0">
+          <defs>
+            <linearGradient id="gradSteps"><stop offset="0%" stop-color="#1b8ef2"/><stop offset="100%" stop-color="#19c8c8"/></linearGradient>
+            <linearGradient id="gradHeart"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#f97316"/></linearGradient>
+            <linearGradient id="gradSleep"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient>
+          </defs>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:30px;justify-content:center">
+          <!-- Steps Ring -->
+          <div class="health-ring">
+            <svg width="160" height="160">
+              <circle class="ring ring-bg" cx="80" cy="80" r="70"/>
+              <circle class="ring ring-steps" cx="80" cy="80" r="70" stroke-dasharray="${(h.steps / 12000) * 440} 440"/>
+            </svg>
+            <div class="ring-text">${h.steps.toLocaleString()}<br><small class="steps-shoe">👟 Steps</small></div>
+          </div>
+          <!-- Heart Rate Ring + ECG -->
+          <div class="health-ring">
+            <svg width="160" height="160">
+              <circle class="ring ring-bg" cx="80" cy="80" r="70"/>
+              <circle class="ring ring-heart" cx="80" cy="80" r="70" stroke-dasharray="${Math.min(h.heartRate / 120, 1) * 440} 440"/>
+              <path class="ecg-line" d="M20,80 Q40,40 60,80 T100,80 T140,80" stroke-dasharray="10 90"/>
+            </svg>
+            <div class="ring-text">${h.heartRate}<br><small>bpm ❤️</small></div>
+          </div>
+          <!-- Sleep Ring -->
+          <div class="health-ring">
+            <svg width="160" height="160">
+              <circle class="ring ring-bg" cx="80" cy="80" r="70"/>
+              <circle class="ring ring-sleep" cx="80" cy="80" r="70" stroke-dasharray="${(h.sleepHours / 9) * 440} 440"/>
+            </svg>
+            <div class="ring-text">${h.sleepHours}h<br><small>😴 Sleep</small></div>
+          </div>
+        </div>`;
+            const content = `
+        <div class="fade-in">
+          <div style="text-align:center;margin-bottom:30px">
+            <h2>Your Health Today</h2>
+            <div class="muted-sm">${today}</div>
+            <button class="btn secondary" onclick="connectHealthConnect()">🔄 Sync from Phone</button>
+          </div>
+          ${rings}
+          <div class="health-grid">
+            <div class="health-card"><i class="fa-solid fa-fire"></i><div style="font-size:28px;font-weight:700">${h.calories}</div><div class="muted-sm">Calories</div></div>
+            <div class="health-card"><i class="fa-solid fa-weight-scale"></i><div style="font-size:28px;font-weight:700">${h.weight} kg</div><div class="muted-sm">Weight</div></div>
+            <div class="health-card"><i class="fa-solid fa-heart-pulse"></i><div style="font-size:28px;font-weight:700">${h.bloodPressure}</div><div class="muted-sm">BP</div></div>
+          </div>
+          <div id="healthCharts" style="margin-top:40px"><canvas id="stepsChart"></canvas></div>
+          ${showManualHealthEntry()}
+        </div>`;
+            $('content').innerHTML = content;
+            document.getElementById('manualHealthForm')?.addEventListener('submit', e => {
+                e.preventDefault();
+                HealthAPI.data.steps = +$('manSteps').value;
+                HealthAPI.data.heartRate = +$('manHR').value;
+                HealthAPI.data.sleepHours = +$('manSleep').value;
+                HealthAPI.data.weight = +$('manWeight').value;
+                localStorage.setItem('healthify_health', JSON.stringify(HealthAPI.data));
+                toast("Health data saved!");
+                renderHealthDashboard();
+            });
+            const saved = localStorage.getItem('healthify_health');
+            if (saved) Object.assign(HealthAPI.data, JSON.parse(saved));
+            new Chart($('stepsChart'), {
+                type: 'line',
+                data: {
+                    labels: HealthAPI.history.map(d => new Date(d.date).toLocaleDateString('en', { weekday: 'short' })),
+                    datasets: [{
+                        label: 'Steps',
+                        data: HealthAPI.history.map(d => d.steps),
+                        borderColor: 'rgb(27, 142, 242)',
+                        tension: 0.4,
+                        fill: true,
+                        backgroundColor: 'rgba(27, 142, 242, 0.1)'
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+            document.querySelectorAll('.health-ring').forEach(ring => {
+                const progress = ring.querySelector('circle:not(.ring-bg)').getAttribute('stroke-dasharray').split(' ')[0];
+                if (progress > 400) ring.classList.add('goal-celebrate');
+            });
+        }
+        function addHealthMenu() {
+            const menu = $('menu');
+            const healthItem = document.createElement('div');
+            healthItem.className = 'menu-item';
+            healthItem.id = 'menu-health';
+            healthItem.innerHTML = `<i class="fa-solid fa-heart-pulse"></i><div>Health Tracker</div>`;
+            healthItem.onclick = () => menuClick('health');
+            menu.appendChild(healthItem);
+        }
+        // @keyframes spin {
+        //   from { transform: rotate(0deg); }
+        //   to { transform: rotate(360deg); }
+        // }
+        if ('HealthConnect' in window) {
+            connectHealthConnect();
+        }
+    </script>
+</body>
+</html>
